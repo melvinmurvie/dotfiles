@@ -18,15 +18,13 @@
     }
   },
   "mcp": {
-    // "context-mode": {
-    //   "type": "local",
-    //   "command": [
-    //     "context-mode"
-    //   ]
-    // }
+    "basic-memory": {
+      "type": "local",
+      "command": ["uvx", "--prerelease=allow", "basic-memory", "mcp"],
+      "enabled": true
+    }
   },
   "plugin": [
-    // "context-mode",
     "./plugins/caveman/plugin.js"
   ]
 }

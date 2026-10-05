@@ -76,3 +76,17 @@ BREAKING CHANGE: config key renamed from `x` to `y`
 Reviewed-by: Z
 Refs: #123
 </example>
+
+# Basic Memory
+
+You have persistent memory through Basic Memory's MCP tools.
+
+- Before answering questions about prior work or decisions, search first:
+  `search_notes`, then `build_context` on relevant `memory://` URLs.
+- Capture important decisions, findings, and context as notes with
+  `write_note` during the conversation — don't wait to be asked.
+- Structure notes semantically: observations as `- [category] fact #tag`
+  and relations as `- relates_to [[Other Note]]`. Use exact titles of
+  existing notes in wikilinks so they resolve.
+- Update existing notes with `edit_note` instead of creating duplicates.
+- If the target project is ambiguous, ask once, then stick with it.
