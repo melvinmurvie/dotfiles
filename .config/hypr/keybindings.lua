@@ -206,6 +206,8 @@ hl.define_submap("screenshot", function()
   hl.bind("SHIFT + S", hl.dsp.exec_cmd(G.hyprshot .. " -m region"))
   hl.bind("W", hl.dsp.exec_cmd(G.hyprshot .. " -m window --raw | " .. G.sattyEditStdin))
   hl.bind("SHIFT + W", hl.dsp.exec_cmd(G.hyprshot .. " -m window"))
+  hl.bind("Z", hl.dsp.exec_cmd(G.hyprshot .. " -m region --raw --freeze | " .. G.sattyEditStdin))
+  hl.bind("SHIFT + Z", hl.dsp.exec_cmd(G.hyprshot .. " -m region --freeze"))
   hl.bind("E", hl.dsp.exec_cmd(G.ocr4))
 
   hl.bind("escape", hl.dsp.submap("reset"))
