@@ -25,6 +25,7 @@
     }
   },
   "plugin": [
-    "./plugins/caveman/plugin.js"
+    "./plugins/caveman/plugin.js",
+    "./plugins/ponytail/.opencode/plugins/ponytail.mjs"
   ]
 }
