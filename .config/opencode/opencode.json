@@ -1,31 +1,30 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "share": "manual",
-  "autoupdate": false,
-  "permission": {
-    "edit": "ask",
-    "bash": {
-      "*": "ask",
-      "git diff *": "allow",
-      "git status *": "allow"
-    },
-    "webfetch": "ask",
-    "read": {
-      "*": "allow",
-      "*.env": "deny",
-      "*.env.*": "deny",
-      "*.env.example": "allow"
-    }
-  },
+  "update": "disable",
+  "permissions": [
+    { "action": "edit", "resource": "*", "effect": "ask" },
+    { "action": "shell", "resource": "*", "effect": "ask" },
+    { "action": "shell", "resource": "git diff *", "effect": "allow" },
+    { "action": "shell", "resource": "git status *", "effect": "allow" },
+    { "action": "webfetch", "resource": "*", "effect": "ask" },
+    { "action": "read", "resource": "*", "effect": "allow" },
+    { "action": "read", "resource": "*.env", "effect": "deny" },
+    { "action": "read", "resource": "*.env.*", "effect": "deny" },
+    { "action": "read", "resource": "*.env.example", "effect": "allow" },
+    { "action": "external_directory", "resource": "*", "effect": "ask" }
+  ],
   "mcp": {
-    "basic-memory": {
-      "type": "local",
-      "command": ["uvx", "--prerelease=allow", "basic-memory", "mcp"],
-      "enabled": true
+    "servers": {
+      "basic-memory": {
+        "type": "local",
+        "command": ["uvx", "--prerelease=allow", "basic-memory", "mcp"],
+        "disabled": false
+      }
     }
   },
-  "plugin": [
-    "./plugins/caveman/plugin.js",
-    "./plugins/ponytail/.opencode/plugins/ponytail.mjs"
+  "plugins": [
+    "./plugins/caveman",
+    "./plugins/ponytail"
   ]
 }

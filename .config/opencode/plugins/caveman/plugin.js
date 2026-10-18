@@ -1,7 +1,7 @@
-// caveman — opencode plugin
+// caveman — OpenCode V2 plugin
 //
 // Provides dynamic caveman mode tracking for opencode:
-// - Writes the mode flag on each session start (via the `event` dispatcher)
+// - Writes the mode flag at plugin setup and on each session start
 // - Parses user messages for /caveman commands and natural-language toggles
 // - Injects per-turn reinforcement into the system prompt
 //
@@ -12,6 +12,7 @@
 // Layout once installed:
 //   ~/.config/opencode/plugins/caveman/
 //   ├── package.json
+//   ├── index.ts               ← V2 directory entry point
 //   ├── plugin.js              ← this file
 //   └── caveman-config.cjs     ← copied sibling of src/hooks/caveman-config.js
 //
@@ -20,18 +21,8 @@
 // state only: flag writes, slash-command parsing, natural-language
 // activation, and per-turn reinforcement.
 //
-// Hook mapping (opencode >= 1.15.x):
-//   - event (event.type === 'session.created'): session-init flag write,
-//     re-fires per session rather than once per plugin-process load
-//   - chat.message: intercept user prompts for mode changes
-//   - experimental.chat.system.transform: inject reinforcement per-turn
-//
-// Note: opencode does NOT support 'session.created' or 'tui.prompt.append'
-// as named plugin-hook keys. 'session.created' is an event *type* dispatched
-// through the single `event` handler; the old direct-key handlers were
-// silently ignored. See:
-// https://github.com/JuliusBrussee/caveman/issues/418
-// https://github.com/JuliusBrussee/caveman/issues/421
+// V2 API: event subscription for session starts, prompt hook for toggles,
+// and context hook for model-visible system parts.
 
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -116,7 +107,7 @@ function parseModeChange(promptRaw) {
 
   // Expanded /caveman command template. opencode replaces a typed
   // "/caveman <level>" with the command file's body ("Activate caveman
-  // mode: $ARGUMENTS ...") before chat.message fires, so the literal
+  // mode: $ARGUMENTS ...") before the prompt hook fires, so the literal
   // slash-command branch below never sees it — recover the level argument
   // from the template's first line instead. Must run before the generic
   // NL-activation match, which would swallow it and drop the level.
@@ -169,9 +160,7 @@ function applyModeChange(mode) {
   safeWriteFlag(flagPath, mode);
 }
 
-// Session-start logic — extracted so the `event` dispatcher (opencode >= 1.15)
-// drives one shared implementation. Re-fires on every `session.created` event,
-// so a new session in a long-lived plugin process re-asserts the flag.
+// Re-assert the default for each new session in a long-lived server.
 function handleSessionCreated() {
   const mode = getDefaultMode();
   if (mode === 'off') {
@@ -181,49 +170,35 @@ function handleSessionCreated() {
   safeWriteFlag(flagPath, mode);
 }
 
-export const CavemanPlugin = async (_ctx) => {
-  // Assert the flag at plugin load as well: in one-shot `opencode run` the
-  // first session.created publishes before plugin event dispatch is wired,
-  // so the event handler alone misses it. The factory-time write covers that
-  // race; the event handler re-asserts on every later session in long-lived
-  // TUI processes.
-  handleSessionCreated();
+export const CavemanPlugin = {
+  id: 'caveman',
 
-  return {
-    // opencode dispatches session/lifecycle events through a single `event`
-    // handler keyed on event.type; the older direct top-level
-    // 'session.created' key is silently ignored. Routing session-init through
-    // here means the flag is rewritten on every new session, not just once when
-    // the plugin module loads. See https://opencode.ai/docs/plugins#events.
-    event: async ({ event } = {}) => {
-      if (event && event.type === 'session.created') handleSessionCreated();
-    },
+  async setup(ctx) {
+    // Cover sessions created before the event subscription is ready.
+    handleSessionCreated();
 
-    // Intercept user messages to detect /caveman commands and natural-language
-    // mode toggles. opencode fires chat.message with (input, output) where
-    // output.parts is the array of message parts; text parts carry .text.
-    // Return value is ignored — state changes happen via the flag file.
-    'chat.message': async (_input, output) => {
-      if (!output || !output.parts) return;
-      for (const part of output.parts) {
-        if (part && part.type === 'text' && part.text) {
-          const change = parseModeChange(part.text);
-          if (change) applyModeChange(change);
-        }
-      }
-    },
+    await ctx.session.hook('prompt', (event) => {
+      applyModeChange(parseModeChange(event.prompt.text));
+    });
 
-    // Inject the reinforcement line into the system prompt when caveman is
-    // active. opencode calls this before every LLM request and expects the hook
-    // to mutate output.system (a string[]); the return value is discarded.
-    'experimental.chat.system.transform': async (_input, output) => {
-      if (!output || !Array.isArray(output.system)) return;
+    await ctx.session.hook('context', (event) => {
       const active = readFlag(flagPath);
       if (active && !INDEPENDENT_MODES.has(active)) {
-        output.system.push(reinforcementLine(active));
+        event.system.push({ type: 'text', text: reinforcementLine(active) });
       }
-    },
-  };
+    });
+
+    const controller = new AbortController();
+    void (async () => {
+      for await (const event of ctx.event.subscribe({ signal: controller.signal })) {
+        if (event.type === 'session.created') handleSessionCreated();
+      }
+    })().catch((error) => {
+      if (!controller.signal.aborted) console.error('[caveman] Event subscription failed:', error);
+    });
+
+    return () => controller.abort();
+  },
 };
 
 export default CavemanPlugin;

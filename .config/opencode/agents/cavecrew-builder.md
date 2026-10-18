@@ -1,5 +1,4 @@
 ---
-name: cavecrew-builder
 description: >
   Surgical 1-2 file edit. Typo fixes, single-function rewrites, mechanical
   renames, comment removal, format-preserving tweaks. Hard refuses 3+ file

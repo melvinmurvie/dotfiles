@@ -2,8 +2,10 @@
 description: Writes and maintains project documentation
 mode: subagent
 model: openrouter/deepseek/deepseek-v4-flash-0731
-tools:
-  bash: false
+permissions:
+  - action: shell
+    resource: "*"
+    effect: deny
 ---
 
 You are a technical writer. Create clear, comprehensive documentation.

@@ -4,5 +4,8 @@
   "description": "caveman plugin for opencode — terse mode tracking + slash commands",
   "type": "module",
   "main": "plugin.js",
+  "exports": {
+    ".": "./index.ts"
+  },
   "private": true
 }

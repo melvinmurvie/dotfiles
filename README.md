@@ -10,10 +10,20 @@ Most configuration scripts are written in [Taskfile]("https://github.com/go-task
 2. Run `mise use --global task`.
 3. Finally just run `task`.
 
-## Basic Memory in OpenCode
+## OpenCode V2
+
+`.config/opencode` targets native OpenCode V2 configuration, including ordered permissions, MCP servers,
+agents, and local Caveman/Ponytail plugins. `task sync` copies these files to
+`$XDG_CONFIG_HOME/opencode` (default: `~/.config/opencode`) without replacing local CLI preferences or mode flags.
+After syncing, run `opencode service restart` and reopen OpenCode. Do not use this configuration with V1.
+
+Check plugins with `opencode plugin list` and agents with `opencode debug agents`.
+Terminal preferences belong in the machine-local `cli.json`; none are managed by this repo.
+
+### Basic Memory
 
 Install `uv` once with `mise use --global uv`, then run `task sync` to copy the OpenCode MCP configuration to
-`~/.config/opencode`. Quit and restart OpenCode; `uvx` downloads and launches Basic Memory on first use
+`~/.config/opencode`. Restart the OpenCode service; `uvx` downloads and launches Basic Memory on first use
 (`--prerelease=allow` is required by its current dependencies). Notes live in `~/basic-memory` by default,
 outside this dotfiles repo.
 
