@@ -1,6 +1,8 @@
 {
-    "hyprland/workspaces": {
+    // shortcut: Waybar 0.15 lacks Lua IPC; revisit hyprland/workspaces after upgrading to a fixed build.
+    "ext/workspaces": {
         "all-outputs": false,
+        "on-click": "activate",
         "format": "{icon}",
         "format-icons": {
             "1": "",
@@ -13,11 +15,8 @@
             "13": "",
             "14": "",
             "15": "󱞁",
-            "urgent": "",
             // "active": "", // focused workspace on current monitor
-            // "visible": "", // focused workspace on other monitors
             // "default": "",
-            // "empty": "", // persistent (created by this plugin)
         },
     },
     "keyboard-state": {

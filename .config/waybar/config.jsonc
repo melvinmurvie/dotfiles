@@ -15,7 +15,7 @@
     ],
     // Choose the order of the modules
     "modules-left": [
-        "hyprland/workspaces"
+        "ext/workspaces"
     ],
     "modules-center": [
         "group/group-time"
