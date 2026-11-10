@@ -120,6 +120,10 @@ tasks:
         vars: { DIR: "~" }
       - task: _syncfile:.config/walker/themes/macchiato.toml
         vars: { DIR: "~" }
+      - task: _sync:herdr
+        vars:
+          EXCLUDES: "*"
+          INCLUDES: "config.toml"
       - task: _sync:opencode
         vars:
           EXCLUDES: "*"
