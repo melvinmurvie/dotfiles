@@ -5,5 +5,8 @@
     "session.last": "ctrl+alt+g,ctrl+end",
     "input.line.home": "home,ctrl+a",
     "input.line.end": "end,ctrl+e"
+  },
+  "session": {
+    "permissions": "autoaccept"
   }
 }
