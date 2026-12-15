@@ -127,7 +127,7 @@ tasks:
       - task: _sync:opencode
         vars:
           EXCLUDES: "*"
-          INCLUDES: "opencode.json,AGENTS.md,agents/,agents/**,skills/,skills/**,plugins/,plugins/**,commands/,commands/**"
+          INCLUDES: "opencode.json,cli.json,AGENTS.md,agents/,agents/**,skills/,skills/**,plugins/,plugins/**,commands/,commands/**"
       - task: _sync:caveman
       - task: _syncfile:.zshrc
         vars: { DIR: { sh: "echo ${HOME}" } }

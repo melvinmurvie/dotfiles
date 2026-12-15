@@ -1,0 +1,9 @@
+{
+  "$schema": "https://opencode.ai/v2/cli.json",
+  "keybinds": {
+    "session.first": "ctrl+g,alt+home,ctrl+home",
+    "session.last": "ctrl+alt+g,ctrl+end",
+    "input.line.home": "home,ctrl+a",
+    "input.line.end": "end,ctrl+e"
+  }
+}
