@@ -29,6 +29,28 @@ hl.bind(
 )
 
 -- Window movement
+local function center_window(axis)
+  local window = hl.get_active_window()
+  if not window or not window.floating then
+    return
+  end
+
+  local monitor = window.monitor
+  if not monitor then
+    return
+  end
+
+  -- Match window.center(): use logical dimensions minus reserved edges.
+  local mode, reserved = monitor.mode, monitor.reserved
+  local target = window.at
+  if axis == "x" then
+    target.x = monitor.x + (mode.width + reserved.left - reserved.right - window.size.x) / 2
+  else
+    target.y = monitor.y + (mode.height + reserved.top - reserved.bottom - window.size.y) / 2
+  end
+  hl.dispatch(hl.dsp.window.move(target))
+end
+
 hl.bind(mainMod .. " + left", hl.dsp.focus({ direction = "l" }))
 hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "r" }))
 hl.bind(mainMod .. " + up", hl.dsp.focus({ direction = "u" }))
@@ -42,6 +64,13 @@ hl.bind(mainMod .. " + SHIFT + H", hl.dsp.window.move({ direction = "l" }))
 hl.bind(mainMod .. " + SHIFT + L", hl.dsp.window.move({ direction = "r" }))
 hl.bind(mainMod .. " + SHIFT + K", hl.dsp.window.move({ direction = "u" }))
 hl.bind(mainMod .. " + SHIFT + J", hl.dsp.window.move({ direction = "d" }))
+hl.bind(mainMod .. " + SHIFT + C", hl.dsp.window.center())
+hl.bind(mainMod .. " + SHIFT + X", function()
+  center_window("x")
+end)
+hl.bind(mainMod .. " + SHIFT + Y", function()
+  center_window("y")
+end)
 
 hl.bind(mainMod .. " + N", hl.dsp.window.cycle_next())
 hl.bind(mainMod .. " + P", hl.dsp.window.cycle_next({ next = false }))
